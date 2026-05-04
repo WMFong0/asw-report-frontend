@@ -1,0 +1,16 @@
+services:
+  frontend:
+    build:
+      context: .
+    environment:
+      REPORT_API_BASE_URL: http://backend:8080
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports:
+      - "3000:3000"
+    networks:
+      - asw-report-network
+
+networks:
+  asw-report-network:
+    external: true
+    name: asw-report-network
