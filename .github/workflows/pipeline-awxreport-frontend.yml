@@ -68,9 +68,9 @@ jobs:
           docker build \
             --pull \
             -f Dockerfile \
-            -t ${{ env.DOCKERHUB_IMAGE_NAME }}:prod-latest \
+            -t ${{ env.DOCKERHUB_IMAGE_NAME }}:latest \
             .
 
       - name: Push to DockerHub
         run: |
-          docker push ${{ env.DOCKERHUB_IMAGE_NAME }}:prod-latest
+          docker push ${{ env.DOCKERHUB_IMAGE_NAME }}:latest
