@@ -1,4 +1,4 @@
-name: asw-report-frontend Docker Pipeline
+name: asw-report-frontend Pipeline
 
 on:
   push:
@@ -13,17 +13,43 @@ on:
       - package-lock.json
       - .github/workflows/pipeline-awxreport-frontend.yml
 
+env:
+  DOCKERHUB_IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/asw-report-frontend
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  DOCKERHUB_IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/asw-report-frontend
-
 jobs:
-  build-image:
-    name: Build Docker image
+  build-and-test:
+    name: Build
     runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+  build-image:
+    name: Build and Push Docker Image
+    runs-on: ubuntu-latest
+    needs: build-and-test
 
     steps:
       - name: Checkout code
@@ -37,11 +63,14 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build & Push to DockerHub
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          file: Dockerfile
-          push: true
-          platforms: linux/amd64
-          tags: ${{ env.DOCKERHUB_IMAGE_NAME }}:prod-latest
+      - name: Build Docker image
+        run: |
+          docker build \
+            --pull \
+            -f Dockerfile \
+            -t ${{ env.DOCKERHUB_IMAGE_NAME }}:prod-latest \
+            .
+
+      - name: Push to DockerHub
+        run: |
+          docker push ${{ env.DOCKERHUB_IMAGE_NAME }}:prod-latest
