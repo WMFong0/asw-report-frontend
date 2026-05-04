@@ -1,0 +1,15 @@
+services:
+  frontend:
+    image: docker.io/chefhub/asw-report-frontend:latest
+    environment:
+      REPORT_API_BASE_URL: http://backend:8080
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports:
+      - "3006:3000"
+    networks:
+      - asw-report-network
+
+networks:
+  asw-report-network:
+    external: true
+    name: asw-report-network

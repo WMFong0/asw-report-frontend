@@ -1,12 +1,13 @@
 services:
   frontend:
+    image: asw-report-frontend:latest
     build:
       context: .
     environment:
       REPORT_API_BASE_URL: http://backend:8080
       NEXT_TELEMETRY_DISABLED: "1"
     ports:
-      - "3000:3000"
+      - "3006:3000"
     networks:
       - asw-report-network
 
