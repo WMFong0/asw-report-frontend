@@ -151,8 +151,9 @@ export default function Home() {
     setTimezone(resolvedTimezone);
     setStartDate(todayInBrowserTimezone);
     setEndDate(nextEndDate);
-    setStartDateInput(formatDateForDisplay(todayInBrowserTimezone));
-    setEndDateInput(formatDateForDisplay(nextEndDate));
+    // Use native date input value format (YYYY-MM-DD)
+    setStartDateInput(todayInBrowserTimezone);
+    setEndDateInput(nextEndDate);
     setIsReady(true);
   }, []);
 
@@ -174,11 +175,11 @@ export default function Home() {
     const nextStartDate = formatDateInTimeZone(new Date(), nextTimezone);
     const nextEndDate = addDays(nextStartDate, 1);
     setStartDate(nextStartDate);
-    setStartDateInput(formatDateForDisplay(nextStartDate));
+    setStartDateInput(nextStartDate);
 
     if (!endDateTouched) {
       setEndDate(nextEndDate);
-      setEndDateInput(formatDateForDisplay(nextEndDate));
+      setEndDateInput(nextEndDate);
     }
   }
 
@@ -193,12 +194,13 @@ export default function Home() {
     }
 
     setStartDate(normalizedStartDate);
-    setStartDateInput(formatDateForDisplay(normalizedStartDate));
+    // keep input in YYYY-MM-DD format for native date picker
+    setStartDateInput(normalizedStartDate);
 
     if (!endDateTouched) {
       const nextEndDate = addDays(normalizedStartDate, 1);
       setEndDate(nextEndDate);
-      setEndDateInput(formatDateForDisplay(nextEndDate));
+      setEndDateInput(nextEndDate);
     }
   }
 
@@ -213,7 +215,7 @@ export default function Home() {
     }
 
     setEndDate(normalizedEndDate);
-    setEndDateInput(formatDateForDisplay(normalizedEndDate));
+    setEndDateInput(normalizedEndDate);
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -375,24 +377,20 @@ export default function Home() {
                 <label className="block">
                   <span className="mb-2 block text-sm font-medium text-slate-700">Start date</span>
                   <input
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="YYYY/MM/DD"
+                    type="date"
                     value={startDateInput}
                     onChange={(event) => handleStartDateChange(event.target.value)}
                     disabled={!isReady || isSubmitting}
                     className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 shadow-sm outline-none transition focus:border-slate-400 focus:ring-4 focus:ring-slate-200 disabled:cursor-not-allowed disabled:bg-slate-100"
                   />
-                  <span className="mt-2 block text-xs text-slate-500">Enter dates as YYYY/MM/DD.</span>
+                  <span className="mt-2 block text-xs text-slate-500">Choose a start date.</span>
                 </label>
 
                 <div className="space-y-4">
                   <label className="block">
                     <span className="mb-2 block text-sm font-medium text-slate-700">End date</span>
                     <input
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="YYYY/MM/DD"
+                      type="date"
                       value={endDateInput}
                       onChange={(event) => handleEndDateChange(event.target.value)}
                       disabled={!isReady || isSubmitting}
