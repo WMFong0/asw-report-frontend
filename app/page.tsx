@@ -124,7 +124,7 @@ export default function Home() {
   const [endDate, setEndDate] = useState("");
   const [startDateInput, setStartDateInput] = useState("");
   const [endDateInput, setEndDateInput] = useState("");
-  const [isEndInclusive, setIsEndInclusive] = useState(false);
+  const [isEndInclusive, setIsEndInclusive] = useState(true);
   const [startDateTouched, setStartDateTouched] = useState(false);
   const [endDateTouched, setEndDateTouched] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -416,7 +416,7 @@ export default function Home() {
 
               {startDateDisplay && endDateDisplay ? (
                 <p className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
-                  Selected range: {startDateDisplay} - {endDateDisplay} ({isEndInclusive ? "inclusive" : "exclusive"})
+                  Selected range: {startDateDisplay} 00:00AM - {endDateDisplay} ({isEndInclusive ? "23:59PM" : "00:00AM"})
                 </p>
               ) : null}
 
