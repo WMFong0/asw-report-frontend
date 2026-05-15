@@ -148,15 +148,9 @@ export default function Home() {
   const [isReady, setIsReady] = useState(false);
   const [downloadedDateRange, setDownloadedDateRange] = useState<DateRange | null>(null);
   const initialized = useRef(false);
-  const [isHydrated, setIsHydrated] = useState(false);
-
-  // Set isHydrated after client-side hydration
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
 
   useEffect(() => {
-    if (initialized.current || !isHydrated) {
+    if (initialized.current) {
       return;
     }
 
@@ -178,7 +172,7 @@ export default function Home() {
     setStartDateInput(todayInBrowserTimezone);
     setEndDateInput(nextEndDate);
     setIsReady(true);
-  }, [isHydrated]);
+  });
 
   const normalizedStartDate = parseDateInput(startDateInput);
   const normalizedEndDate = parseDateInput(endDateInput);
