@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 const REPORT_PROXY_PATH = "/api/report";
@@ -116,24 +117,46 @@ function getDateRangeError(startDate: string, endDate: string, isEndInclusive: b
   return endDate <= startDate ? "End date must be after start date." : "";
 }
 
+type DateRange = {
+  startDate: string;
+  endDate: string;
+  isEndInclusive: boolean;
+};
+
+function buildEmailDraftHref(dateRange: DateRange) {
+  const searchParams = new URLSearchParams({
+    startDate: dateRange.startDate,
+    endDate: dateRange.endDate,
+  });
+
+  return `/email-draft?${searchParams.toString()}`;
+}
+
 const TIMEZONE_OPTIONS = getAvailableTimeZones();
 
 export default function Home() {
-  const [timezone, setTimezone] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [startDateInput, setStartDateInput] = useState("");
-  const [endDateInput, setEndDateInput] = useState("");
-  const [isEndInclusive, setIsEndInclusive] = useState(false);
+  const [timezone, setTimezone] = useState<string>("");
+  const [startDate, setStartDate] = useState<string>("");
+  const [endDate, setEndDate] = useState<string>("");
+  const [startDateInput, setStartDateInput] = useState<string>("");
+  const [endDateInput, setEndDateInput] = useState<string>("");
+  const [isEndInclusive, setIsEndInclusive] = useState(true);
   const [startDateTouched, setStartDateTouched] = useState(false);
   const [endDateTouched, setEndDateTouched] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [isReady, setIsReady] = useState(false);
+  const [downloadedDateRange, setDownloadedDateRange] = useState<DateRange | null>(null);
   const initialized = useRef(false);
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  // Set isHydrated after client-side hydration
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
 
   useEffect(() => {
-    if (initialized.current) {
+    if (initialized.current || !isHydrated) {
       return;
     }
 
@@ -155,7 +178,7 @@ export default function Home() {
     setStartDateInput(todayInBrowserTimezone);
     setEndDateInput(nextEndDate);
     setIsReady(true);
-  }, []);
+  }, [isHydrated]);
 
   const normalizedStartDate = parseDateInput(startDateInput);
   const normalizedEndDate = parseDateInput(endDateInput);
@@ -167,6 +190,7 @@ export default function Home() {
     setTimezone(nextTimezone);
     window.localStorage.setItem(TIMEZONE_STORAGE_KEY, nextTimezone);
     setFeedback("");
+    setDownloadedDateRange(null);
 
     if (startDateTouched) {
       return;
@@ -187,6 +211,7 @@ export default function Home() {
     setStartDateTouched(true);
     setStartDateInput(nextStartDate);
     setFeedback("");
+    setDownloadedDateRange(null);
 
     const normalizedStartDate = parseDateInput(nextStartDate);
     if (!normalizedStartDate) {
@@ -208,6 +233,7 @@ export default function Home() {
     setEndDateTouched(true);
     setEndDateInput(nextEndDate);
     setFeedback("");
+    setDownloadedDateRange(null);
 
     const normalizedEndDate = parseDateInput(nextEndDate);
     if (!normalizedEndDate) {
@@ -216,6 +242,12 @@ export default function Home() {
 
     setEndDate(normalizedEndDate);
     setEndDateInput(normalizedEndDate);
+  }
+
+  function handleEndInclusiveChange(nextValue: boolean) {
+    setIsEndInclusive(nextValue);
+    setFeedback("");
+    setDownloadedDateRange(null);
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -301,6 +333,11 @@ export default function Home() {
       window.URL.revokeObjectURL(blobUrl);
 
       setFeedback("Download started.");
+      setDownloadedDateRange({
+        startDate: normalizedStartDate,
+        endDate: normalizedEndDate,
+        isEndInclusive,
+      });
     } catch (error) {
       setFeedback(error instanceof Error ? error.message : "Unable to download the report.");
     } finally {
@@ -405,7 +442,7 @@ export default function Home() {
                     <input
                       type="checkbox"
                       checked={isEndInclusive}
-                      onChange={(event) => setIsEndInclusive(event.target.checked)}
+                      onChange={(event) => handleEndInclusiveChange(event.target.checked)}
                       disabled={!isReady || isSubmitting}
                       className="mt-1 h-4 w-4 rounded border-slate-300 text-slate-950 focus:ring-slate-300 disabled:cursor-not-allowed"
                     />
@@ -416,7 +453,7 @@ export default function Home() {
 
               {startDateDisplay && endDateDisplay ? (
                 <p className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
-                  Selected range: {startDateDisplay} - {endDateDisplay} ({isEndInclusive ? "inclusive" : "exclusive"})
+                  Selected range: {startDateDisplay} 00:00AM - {endDateDisplay} {isEndInclusive ? "11:59PM" : "00:00AM"}
                 </p>
               ) : null}
 
@@ -445,6 +482,15 @@ export default function Home() {
               >
                 {isSubmitting ? "Downloading…" : "Download report"}
               </button>
+
+              {downloadedDateRange ? (
+                <Link
+                  href={buildEmailDraftHref(downloadedDateRange)}
+                  className="inline-flex h-12 w-full items-center justify-center rounded-2xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-900 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-200"
+                >
+                  Proceed to Email Draft Generator
+                </Link>
+              ) : null}
             </div>
           </form>
         </div>

@@ -10,6 +10,7 @@ services:
       - "3006:3000"
     networks:
       - asw-report-network
+    container_name: awx-report-frontend
 
 networks:
   asw-report-network:
